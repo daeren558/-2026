@@ -1,0 +1,1 @@
+{"$schema":"https://schema.tauri.app/config/2","description":"律助理默认权限：只开主窗口，不读写系统文件、不执行外部命令。","identifier":"default","permissions":["core:default"],"windows":["main"]}

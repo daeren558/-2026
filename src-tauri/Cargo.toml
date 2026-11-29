@@ -1,0 +1,25 @@
+# 律助理 · Tauri 2 后端占位配置
+# 注意：这是一份占位 Cargo.toml，仅标明结构与依赖方向。
+# 正式打包前需要 Rust 环境（见 BUILD.md），并按 Tauri 2 当前版本文档核对
+# 依赖版本与 src-tauri/src/main.rs 的写法。
+# 首次运行 `npm run tauri dev` 或 `npx tauri init` 时，
+# Tauri CLI 会按当前版本生成可用的 main.rs 与完整配置，请以生成结果为准。
+
+[package]
+name = "lu-zhushou"
+version = "0.1.0"
+description = "律助理：本地 AI 法律助手（Tauri 桌面端）"
+authors = ["Liu"]
+edition = "2021"
+
+[lib]
+name = "lu_zhushou_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

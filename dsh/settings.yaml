@@ -1,0 +1,117 @@
+# ============================================================
+# 律助理 · deepseek-harness（dsh）配置模板
+# 文件位置：$DSH_HOME/settings.yaml
+#   - DSH_HOME 是 dsh 的配置目录环境变量，按 dsh 当前版本文档核对。
+#   - 把本文件复制为 $DSH_HOME/settings.yaml 后再启动 dsh。
+#   - 启动：npx @deepseek-ai/dsh web（默认 http://127.0.0.1:3080）
+# ============================================================
+# 使用说明（先读这 5 行）：
+# 1. 4 个本地 provider 全是 OpenAI 兼容协议（protocol: openai-completions），
+#    区别只在 baseUrl（本地服务的地址）和 model（模型名）。
+# 2. 先跑通一个本地服务，再改这里：把 baseUrl 改成你机器上实际的地址，
+#    把 model 改成你已下载/已加载的模型名。模型名必须和本地服务里的一致，
+#    写错会报 404 / model not found。
+# 3. apiKey 填占位值即可（本地服务一般不校验 key），不要填真实密码。
+# 4. 云端 DeepSeek fallback 默认关闭（enabled: false），不填 key 不启用。
+# 5. 字段名以 dsh 当前版本文档为准；若某字段在新版改名，
+#    按 dsh 当前版本文档核对，不要硬套本模板。
+# ============================================================
+
+# ---- 顶层：默认用哪个 provider（写下面 providers 里的 id）----
+# Liu 2026-11-29 已确认：默认用 llama-server / Strata。
+defaultProvider: llama-server
+
+providers:
+  # ----------------------------------------------------------
+  # 1. Ollama（最推荐新手先跑通）
+  #    安装：https://ollama.com/download
+  #    拉模型：ollama pull qwen3.5        # 优先，见下方注释
+  #            ollama pull qwen3          # 备选
+  #    启动：ollama serve（默认 http://localhost:11434）
+  #    改法：baseUrl 改端口/地址；model 改成 ollama list 里有的名字。
+  # ----------------------------------------------------------
+  - id: ollama
+    name: Ollama（本地）
+    protocol: openai-completions
+    baseUrl: http://localhost:11434/v1
+    # 占位 key：本地 Ollama 不校验，填什么都行，别填真实密钥。
+    apiKey: placeholder
+    # 模型示例：qwen3.5 优先；若本地只有 qwen3，改成 qwen3。
+    # 注意：模型名以 ollama list 的实际输出为准。
+    model: qwen3.5
+    # contextWindow：按本地服务/模型实际支持的上下文填，
+    # 例如 32768 或 131072；不确定就先填 32768。
+    contextWindow: 32768
+
+  # ----------------------------------------------------------
+  # 2. LM Studio（图形界面，好上手，适合 Windows / Mac）
+  #    安装：https://lmstudio.ai
+  #    操作：LM Studio 里下载模型 → Load Model → 开 Start Server，
+  #    默认 http://localhost:1234/v1。
+  #    改法：model 改成 LM Studio 里加载的模型标识（identifier），
+  #    不是文件名；baseUrl 只有改了端口才需要改。
+  # ----------------------------------------------------------
+  - id: lm-studio
+    name: LM Studio（本地）
+    protocol: openai-completions
+    baseUrl: http://localhost:1234/v1
+    apiKey: placeholder
+    # 示例：按 LM Studio 里实际加载的模型 identifier 改。
+    model: qwen3.5
+    contextWindow: 32768
+
+  # ----------------------------------------------------------
+  # 3. llama-server / Strata（Liu 现有路线：E5 服务器 + Strata）
+  #    llama-server 是 llama.cpp 的 OpenAI 兼容服务；
+  #    Strata 是本地模型服务/管理工具，底层同样走 OpenAI 兼容接口。
+  #    Liu 实际在用：http://192.168.43.4:8000/v1（端口是 8000，不是默认的 8080）。
+  #    改法：baseUrl 改成 Strata / llama-server 实际监听的地址和端口；
+  #    model 改成服务端实际加载的模型名。
+  # ----------------------------------------------------------
+  - id: llama-server
+    name: llama-server / Strata（本地）
+    protocol: openai-completions
+    # Liu 2026-11-29 提供的实际地址：局域网地址，不是 localhost。
+    # 说明：模型服务在另一台机器（192.168.43.4）上；若律助理和模型
+    # 跑在同一台电脑上，可改成 http://localhost:8000/v1。
+    # 手机 APK 端必须用这个局域网地址，不能填 localhost。
+    baseUrl: http://192.168.43.4:8000/v1
+    apiKey: placeholder
+    # Liu 2026-11-29 提供的实际模型名，一字不差：
+    # unsloth/Qwen3.6-35B-A3B-GGUF:Q8_0
+    model: unsloth/Qwen3.6-35B-A3B-GGUF:Q8_0
+    contextWindow: 32768
+
+  # ----------------------------------------------------------
+  # 4. vLLM（有显卡的服务器 / 高并发场景）
+  #    启动示例（按 vLLM 当前文档核对）：
+  #      vllm serve <模型名> --port 8000
+  #    默认 http://localhost:8000/v1。
+  #    改法：model 改成 vllm serve 时用的模型名；
+  #    若 vLLM 在另一台机器上，把 localhost 改成那台机器的局域网 IP。
+  # ----------------------------------------------------------
+  - id: vllm
+    name: vLLM（本地服务器）
+    protocol: openai-completions
+    baseUrl: http://localhost:8000/v1
+    apiKey: placeholder
+    model: qwen3.5
+    contextWindow: 32768
+
+  # ----------------------------------------------------------
+  # 5. DeepSeek 云端 fallback（可选，默认关闭）
+  #    用途：本地模型没跑起来、或想临时用云端大模型时才打开。
+  #    开启方法：把 enabled 改成 true，并把 apiKey 换成自己的
+  #    DeepSeek API Key（https://platform.deepseek.com 申请）。
+  #    注意：打开后问答内容会发到云端，不再是“数据不出本机”。
+  #    不用时请保持 enabled: false，并删除 apiKey。
+  # ----------------------------------------------------------
+  - id: deepseek-cloud
+    name: DeepSeek 云端（可选 fallback）
+    protocol: openai-completions
+    baseUrl: https://api.deepseek.com/v1
+    # 默认关闭：不填 key 不启用。启用时把下面换成真实 key。
+    apiKey: ""
+    enabled: false
+    model: deepseek-chat
+    contextWindow: 65536

@@ -98,11 +98,11 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-      - name: 安装 JDK 17（Android 构建需要）
+      - name: 安装 JDK 21（Android 构建需要）
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - name: 安装 Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"

@@ -4,9 +4,10 @@
 # Android 原生工程已提交在 android/，CI 里只需 npx cap sync android。
 # 触发：手动（Actions 页点 Run workflow）或打标签 v*（如 git tag v0.1.0 && git push --tags）。
 # 版本说明：setup-node@v4、checkout@v4、upload-artifact@v4、setup-java@v4、
-# dtolnay/rust-toolchain@stable、android-actions/setup-android@v3、
-# tauri-apps/tauri-action@v0——均按 Tauri 2 / Capacitor 当前文档选用，
-# 若某 Action 出了新版，按当前文档核对后再改。
+# dtolnay/rust-toolchain@stable、tauri-apps/tauri-action@v0——均按 Tauri 2 /
+# Capacitor 当前文档选用，若某 Action 出了新版，按当前文档核对后再改。
+# 注意：Android SDK 不用 android-actions/setup-android（它会装已被谷歌下架
+# 的 tools 包，sdkmanager 报错 exit code 1），改用下面的手动安装。
 # 签名：未签名的 Mac .dmg 与 Win .exe 会触发系统警告（见 BUILD.md）；
 # 如需正式签名，需在仓库 Secrets 里配证书，再按文档补齐签名步骤。
 
@@ -88,6 +89,9 @@ jobs:
   # ---------- Android：Capacitor APK ----------
   build-android:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /home/runner/android-sdk
+      ANDROID_SDK_ROOT: /home/runner/android-sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -100,7 +104,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - name: 安装 Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          cd /tmp
+          curl -sS -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "sdk.dir=$ANDROID_HOME" > "$GITHUB_WORKSPACE/android/local.properties"
       - name: 安装依赖、构建前端、同步 Capacitor
         run: |
           npm ci

@@ -1,159 +1,112 @@
-# 律助理（Lu Zhushou）—— 打包工程源码
+# 律助理 · Lu Zhushou
 
-> 给中国普通人用的本地 AI 法律助手。
-> 核心原则：**本地 AI 优先，数据不出本机。**
+[![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/daeren558/-2026)](https://github.com/daeren558/-2026/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Android-lightgrey)](https://github.com/daeren558/-2026/releases)
+[![Stars](https://img.shields.io/github/stars/daeren558/-2026)](https://github.com/daeren558/-2026/stargazers)
 
-## 一、这是什么
+[English](README_EN.md) | 中文
 
-「律助理」是一个桌面 + 手机应用，帮用户做三件事：
+> 给普通人用的本地 AI 法律助手。**本地 AI 优先，数据不出本机。**
+>
+> A local-first AI legal assistant for everyone. Your documents never leave your computer.
+
+## 这是什么
+
+律助理是一个桌面 + 手机应用，帮你做三件事：
 
 1. **问法律问题**：用大白话问，AI 用大白话答，并标出“这是参考、不是律师意见”。
-2. **读合同 / 文书**：上传合同、起诉状、调解书等，AI 逐条指出风险点、缺失条款、要注意的日期。
-3. **写文书草稿**：起诉状、答辩状、催款函、租赁合同、劳动仲裁申请书等，按模板生成草稿，用户再改。
+2. **读合同 / 文书**：粘贴合同、起诉状、调解书等，AI 逐条指出风险点、缺失条款、要注意的日期。
+3. **写文书草稿**：起诉状、答辩状、催款函、租赁合同、劳动仲裁申请书等，按模板生成草稿，你再改。
 
-前端界面就是本仓库里的 `src/`（Vite + React 单页应用，`npm run build`
-生成 `dist/`），与网页版「律助理 lu-zhu-li」同一套布局与功能：
-左侧 12 个法律快捷入口、中间对话区、右侧运行状态面板。
-本工程负责把这套前端打包成 Win / Mac / Android APK 三个安装包，
-并把 AI 引擎接在本地模型上。
+**核心原则：本地 AI 优先，数据不出本机。** 对话真正调你自己电脑上跑的模型（OpenAI 兼容接口），不经过任何云端中转。合同、身份证号、案件细节只在本机内存和磁盘里流转，不上传、不埋点、不做云端同步。
 
-## 二、架构图（文字版）
+## 下载
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  用户看到的界面：同一套前端 dist/（React 网页版）          │
-│  Win：Tauri 壳   Mac：Tauri 壳   Android：Capacitor 壳     │
-└──────────────────────┬──────────────────────────────────┘
-                       │ 本地 HTTP 调用（不经过任何云端中转）
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  AI 引擎：deepseek-harness（dsh）                        │
-│  角色：本地 AI 的“总机”——管理模型、插件、会话、多轮对话     │
-│  启动：npx @deepseek-ai/dsh web → http://127.0.0.1:3080  │
-│  配置：dsh/settings.yaml（本工程已给好模板）              │
-└──────────────────────┬──────────────────────────────────┘
-                       │ OpenAI 兼容协议（openai-completions）
-                       ▼
-┌─────────────────────────────────────────────────────────┐
-│  本地模型（四选一或多选，按需切换）                        │
-│  Ollama :11434 │ LM Studio :1234 │ llama-server/Strata 192.168.43.4:8000│
-│  （Liu 实际在用：unsloth/Qwen3.6-35B-A3B-GGUF:Q8_0，见 dsh/settings.yaml）│
-│  vLLM :8000（有显卡的服务器）                             │
-│  云端 DeepSeek 仅作可选 fallback，默认关闭，不填 key 不启用 │
-└─────────────────────────────────────────────────────────┘
+去 [Releases](../../releases) 下载最新版：
 
-数据流向：用户输入 → 本机 dsh → 本机模型 → 本机返回。
-除非用户主动打开云端 fallback，否则没有任何内容离开本机。
-```
+| 平台 | 文件 |
+|---|---|
+| Windows 10 / 11（64 位） | `律助理_*_x64-setup.exe` |
+| macOS（Apple 芯片） | `律助理_*_aarch64.dmg` |
+| macOS（Intel 芯片） | `律助理_*_x64.dmg` |
+| Android | `app-debug.apk` |
 
-## 三、为什么选 deepseek-harness（dsh），不选 OpenClaw / LawClaw
+> 首次打开时系统会提示“未签名应用”警告（.exe / .dmg 均未签名），按提示放行即可。
+> Android 安装前需要在手机设置里允许“安装未知来源应用”。
 
-参考对象 LawClaw（`jurismind-dev/LawClaw`）确实做得漂亮：
-基于 OpenClaw + ClawX、Electron + React 19、有 Win `.exe` / Mac `.dmg`、
-界面和快捷入口值得学。但它有一条和本项目目标相反的设计：
+## 功能
 
-- LawClaw 默认走 Jurismind 云端账号积分，本地模型入口难用、藏得深；
-- OpenClaw 本身是通用 agent 框架，能力很强，但配置重、概念多，
-  对“只想在自己电脑上跑一个法律助手”的用户来说太重了。
+- **12 个法律快捷入口**：合同审查、章程合规校验、法规检索、文书翻译、文档脱敏、台账提取、要素提取、劳动用工、案情梳理、策略分析、证据评估、合同起草。入口气泡可以自由拖动排序。
+- **流式输出**：模型边生成边显示，不用干等。
+- **导出文件**：把当前对话保存为 Word / TXT / Excel，或按对话内容生成合同 Word；点下载后自己选保存位置。
+- **5 万字输入**：长合同、判决书、案卷材料可以直接粘贴。
+- **中英文界面**：右上角一键切换中文 / English，切换后自动记住。
+- **本地运行状态**：随时看到模型服务、地址、模型、连接状态，一键测试连接。
+- **会话管理**：多会话、搜索、删除，记录只存在本机浏览器 / 应用存储里。
 
-dsh（deepseek-harness）正好反过来：
+## 快速开始
 
-| 对比项 | LawClaw / OpenClaw | dsh（本项目选用） |
-|---|---|---|
-| 定位 | 通用 agent + 云端账号 | 轻量 harness，万物皆插件 |
-| 本地模型 | 入口难用 | 一等公民：任意 OpenAI 兼容服务 |
-| 配置方式 | 多处配置、概念多 | 一个 `settings.yaml` 加 provider |
-| 启动 | 需配云端账号 | `npx @deepseek-ai/dsh web` 即开 |
-| 开源协议 | 开源 | MIT 开源 |
-| 体积 / 上手 | 重 | 轻，适合打包进 Tauri / Capacitor |
+1. 先在你自己的电脑上跑一个本地模型（四选一，先跑通一个即可）：
+   - **Ollama**：`ollama pull qwen3`，`ollama serve`（默认 http://localhost:11434）
+   - **LM Studio**：启动本地服务器（默认 http://localhost:1234）
+   - **llama-server / Strata / Splash**：启动 OpenAI 兼容服务（例如 http://127.0.0.1:8000/v1）
+   - **vLLM**：有显卡的服务器（例如 http://localhost:8000/v1）
+2. 打开律助理 → 右上角「模型接入」，填你的服务地址和模型名，点「保存设置」→「测试连接」，显示已连接即可。
+3. 选一个任务，粘贴材料，开始问。
 
-一句话：**LawClaw 学界面，dsh 当引擎。**
-界面参考 LawClaw 的快捷入口和选项布局（见网页版），
-引擎用 dsh，本地优先。
+> 应用自带的默认地址是作者本机局域网地址，仅作示例；你必须改成你自己的本地模型地址。
+> 高级用法：也可以用 deepseek-harness（dsh）当本地 AI 的“总机”管理模型与插件，见 `dsh/README-dsh.md`。
 
-> 提醒：dsh 目前是开发者预览（Developer Preview），
-> 配置字段可能随版本变化。本工程里不确定的地方都写明
-> “按 dsh 当前版本文档核对”，不要把某版的字段当成永久约定。
+## 界面
 
-## 四、本地优先原则（写死在产品里的三条）
+界面参考开源项目 LawClaw（`jurismind-dev/LawClaw`）的快捷入口与布局思路，引擎改用 deepseek-harness（dsh），本地优先。左栏是搜索、会话与运行状态，顶部是 12 个快捷入口气泡，中间是工作台与对话，底部是输入栏。
 
-1. **默认只连本机**：`settings.yaml` 里的 4 个 provider 全是本地地址，
-   云端 fallback 默认关闭。
-2. **数据不出本机**：合同、身份证号、案件细节只在本机内存和本机磁盘里流转，
-   不上传、不埋点、不做云端同步（除非用户自己打开云端 fallback）。
-3. **可换模型、可离线**：换模型只改 `settings.yaml` 里的 `baseUrl` 和 `model`，
-   不用重装应用；本机模型跑起来后，断网也能问答（云端 fallback 除外）。
-
-## 五、目录结构
-
-```
-lu-zhushou/
-├── README.md                  # 本文件：项目说明
-├── BUILD.md                   # 三端打包命令清单（Win / Mac / APK）
-├── PUSH_TO_GITHUB.md          # 推到 GitHub、拿三个安装包的三步操作
-├── design-tokens.css          # 配色 token（墨青 + 宣纸白 + 朱砂红点缀）
-├── package.json               # 前端依赖 + Tauri / Capacitor 脚本
-├── vite.config.ts             # Vite 配置（构建出 dist/）
-├── index.html                 # 前端入口
-├── src/                       # 前端源码（React：12 个快捷入口 + 对话 + 设置）
-│   ├── App.tsx                # 主界面：调本地模型 /v1/chat/completions 与 /v1/models
-│   ├── main.tsx
-│   └── styles.css
-├── scripts/make-icons.py      # 生成占位图标（墨青底“律”字）
-├── capacitor.config.ts        # Capacitor 配置（Android APK）
-├── android/                   # Capacitor Android 原生工程（cap add 生成）
-├── src-tauri/                 # Tauri 2 配置与后端（Win .exe / Mac .dmg）
-│   ├── tauri.conf.json
-│   ├── Cargo.toml
-│   ├── src/main.rs            # 后端入口（只开窗口，不跑模型）
-│   ├── src/lib.rs
-│   ├── build.rs
-│   ├── capabilities/default.json
-│   └── icons/                 # 占位图标（正式图标待替换）
-├── dsh/
-│   ├── settings.yaml          # dsh 配置模板：4 个本地 provider + 云端 fallback
-│   └── README-dsh.md          # 三步启动 dsh + 接本地模型
-└── .github/workflows/
-    └── build.yml              # GitHub Actions 三端打包（Win / Mac / APK）
-```
-
-前端 `dist/` 由 `npm run build` 生成，不进仓库；打包前先构建一次即可。
-详见 `BUILD.md`。
-
-## 六、快速开始（开发机上先跑通）
-
-```bash
-# 1. 先有本地模型（四选一，先跑通一个即可）
-ollama pull qwen3.5        # 或 qwen3，见 dsh/settings.yaml 注释
-ollama serve               # 默认 http://localhost:11434
-
-# 2. 启动 dsh（用本工程的配置模板）
-export DSH_HOME=~/workspace/lu-zhushou/dsh   # 按 dsh 当前版本文档核对
-npx @deepseek-ai/dsh web                      # 默认 http://127.0.0.1:3080
-
-# 3. 构建前端并打包桌面端（见 BUILD.md）
-npm install
-npm run build                 # 生成 dist/
-npm run tauri build           # Win .exe / Mac .dmg
-```
-
-手机端见 `android/README.md` 与 `BUILD.md` 的 APK 一节。
-
-## 七、免责声明（必须保留在应用内显著位置）
+## 免责声明（必须保留在应用内显著位置）
 
 > **AI 输出仅供参考，不构成法律意见。**
 >
-> 「律助理」由本地 AI 模型生成内容，仅用于法律信息查询、
-> 文书草稿与风险提示，不能替代执业律师的专业判断。
-> 涉及诉讼、仲裁、重大财产或人身权益的事项，
-> 请咨询执业律师或法律援助机构后再作决定。
-> 应用不对 AI 输出的准确性、完整性承担法律责任；
-> 用户上传的案件材料请自行脱敏，妥善保管。
+> 「律助理」由本地 AI 模型生成内容，仅用于法律信息查询、文书草稿与风险提示，不能替代执业律师的专业判断。涉及诉讼、仲裁、重大财产或人身权益的事项，请咨询执业律师或法律援助机构后再作决定。应用不对 AI 输出的准确性、完整性承担法律责任；用户上传的案件材料请自行脱敏，妥善保管。
 
-## 八、许可证与致谢
+## 给个 Star ⭐
 
-- 本工程源码：按仓库根目录 LICENSE（如有）执行；未标明时视为保留所有权利，
-  仅供 Liu 本人及授权方使用。
+如果律助理帮到了你，请点一下仓库右上角的 **Star**，这是对作者最大的鼓励，也能让更多人发现它。
+
+## 打赏
+
+如果你愿意支持这个项目继续做下去，可以打赏：
+
+| 方式 | 信息 |
+|---|---|
+| 数字钱包（USDT） | 待补充 |
+| 微信收款码 | 待补充（收款码图片） |
+| 支付宝收款码 | 待补充（收款码图片） |
+| 银行卡 | 待补充 |
+
+> 打赏信息由作者稍后补充。你的支持会用在后续功能与打包上，感谢！
+
+## 参与贡献
+
+欢迎提 Issue（报 bug、提功能建议）与 Pull Request。改代码前请先读 `BUILD.md`（打包命令）与 `src/` 里的注释。提交前请跑通 `npm run build`。
+
+## 开发者说明
+
+- 前端：`src/`（Vite + React 19 单页应用，`npm run build` 生成 `dist/`）
+- 桌面端：`src-tauri/`（Tauri 2，Win `.exe` / Mac `.dmg`）
+- 手机端：`android/` + `capacitor.config.ts`（Capacitor，APK）
+- AI 引擎：deepseek-harness（dsh），配置模板见 `dsh/settings.yaml`
+- 打包：`.github/workflows/build.yml`（GitHub Actions 三端打包）；发版：`.github/workflows/release.yml`（手动触发，打包后自动发到 Releases）
+- 架构、目录结构与打包命令详见 `BUILD.md`；为什么选 dsh 而不用 OpenClaw / LawClaw 当引擎，见下文。
+
+### 为什么选 dsh，不选 OpenClaw / LawClaw 当引擎
+
+LawClaw 确实做得漂亮（基于 OpenClaw + ClawX、Electron + React 19），但它默认走云端账号积分，本地模型入口难用；OpenClaw 是通用 agent 框架，配置重、概念多。dsh（deepseek-harness）正好反过来：轻量、万物皆插件、本地模型是一等公民，一个 `settings.yaml` 就能接任意 OpenAI 兼容服务。一句话：**LawClaw 学界面，dsh 当引擎。**
+
+> dsh 目前是开发者预览（Developer Preview），配置字段可能随版本变化。工程里不确定的地方都写明“按 dsh 当前版本文档核对”。
+
+## 许可证与致谢
+
+- 本项目源码：[MIT 许可证](LICENSE)，欢迎使用、修改与分发。
 - deepseek-harness（dsh）：MIT 开源，版权归其作者所有。
-- 参考对象 LawClaw：开源项目 `jurismind-dev/LawClaw`，
-  本项目仅参考其界面与交互思路，不复制其代码与品牌。
+- 参考对象 LawClaw：开源项目 `jurismind-dev/LawClaw`，本项目仅参考其界面与交互思路，不复制其代码与品牌。
+- 构建工具：Tauri、Capacitor、Vite、React。

@@ -48,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: luzhushou-windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: src-tauri/target/*/release/bundle/nsis/*.exe
 
   # ---------- macOS：Tauri .dmg（arm64 + x64） ----------
   build-macos:

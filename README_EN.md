@@ -78,7 +78,6 @@ If you'd like to support this project, you can donate via:
 
 | Method | Details |
 |---|---|
-| Crypto wallet (Solana) | `6TUoUvJv9B3Xv13tbKPk4T3HoQUAT2nLRNb1yAGNHFjo` (SOL) |
 | Crypto wallet (stablecoin) | `GETD6zVWXBcNTFDyVVKL3JiNcypRHvkS7cAeFhQQ55uj` (USDC / USDT on Solana) |
 | PayPal | 3440611990@qq.com |
 | Wise | [wise.com/pay/me/jwhu5s8](https://wise.com/pay/me/jwhu5s8) |
